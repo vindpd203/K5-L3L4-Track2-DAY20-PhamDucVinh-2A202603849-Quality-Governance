@@ -1,0 +1,7 @@
+# Phản tư kỹ thuật
+
+| Nội dung | Ghi nhận |
+|---|---|
+| Một quyết định kỹ thuật đã đổi sau phép kiểm. Ghi tên phép kiểm và thay đổi. | Phép kiểm môi trường `check_setup` từ chối `.venv` đầu tiên vì được tạo bằng Python 3.14 (pip cũng không build được pyyaml, rpds-py). Đã xóa và tạo lại `.venv` bằng Python 3.13, sau đó `check_setup` báo sẵn sàng và toàn bộ test chạy được. |
+| Một giới hạn còn lại và tình huống ảnh hưởng đến kết quả. | PII detector dùng regex pattern matching, không dùng NER hay machine learning. Hạn chế: không phát hiện được PII viết sai chính tả, viết tắt sáng tạo (vd: "không-chín-bảy..." thay cho số điện thoại), hoặc PII nhúng trong ngữ cảnh phức tạp. Trường `delivery_note` trong view `orders_agent` vẫn có thể chứa PII dạng tự do mà regex không bắt được — ví dụ tên người viết bằng ký tự đặc biệt. Nhãn `restricted` trong ODCS contract là tuyến phòng thủ bổ sung nhưng chỉ áp dụng ở mức cột, không bảo vệ nội dung tự do trong cột `public`. |
+| Mức dùng AI theo RULES, công cụ và phần đã dùng nếu có, cùng cách tự kiểm. | Phần đã dùng: toàn bộ CP1–CP5 (`starter/quality.py`, `starter/gates.py`, `starter/contract_ci.py`, `starter/lineage.py`, `starter/governance.py`, `starter/sql/*.sql`, `.github/workflows/contracts.yml`, `contracts/customers.odcs.yaml`). Cách tự kiểm: chạy `run.py check CPn` cho từng checkpoint (CP1 13/13, CP2 12/12, CP3 16/16, CP4 8/8, CP5 10/10), `run.py test` tổng 88 passed, `run.py all` đạt cổng công bố, `evaluate.py` điểm D 85/85, và đối chiếu kết quả với diagnostic fixtures trong `results/quality.json`. |
